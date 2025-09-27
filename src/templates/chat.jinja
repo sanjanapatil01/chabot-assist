@@ -1,0 +1,221 @@
+{% extends "base.jinja" %}
+{% set body_class = "bg-gradient-to-br from-primary-bg to-secondary-bg min-h-screen text-white" %}
+
+{% block content %}
+<div class="flex flex-col h-screen p-6 gap-6">
+    <!-- Header -->
+    <header class="flex justify-between items-center px-6 py-4 glass-card rounded-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-comments text-white text-lg font-bold"></i>
+            </div>
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-white to-blue-400 bg-clip-text text-transparent">
+                CampusChat AI
+            </h1>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('index') }}" 
+               class="px-4 py-2 text-gray-300 hover:text-white transition-colors">
+                <i class="fas fa-home mr-2"></i>Home
+            </a>
+            <a href="{{ url_for('logout') }}" 
+               class="px-4 py-2 bg-red-500/20 border border-red-500 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </a>
+        </div>
+    </header>
+
+    <!-- Chat Container -->
+    <div class="flex flex-row flex-1 gap-6 min-h-0">
+        <!-- Campus Assistant (Left) -->
+        <section class="flex flex-col w-1/2 glass-card rounded-xl p-6" x-data="campusChatApp()">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-blue-500/20">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-content center">
+                    <i class="fas fa-graduation-cap text-white text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Campus Assistant</h2>
+                    <p class="text-gray-400 text-sm">Your college info helper</p>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="flex-1 overflow-y-auto rounded-xl p-4 space-y-4 bg-secondary-bg/30 border border-blue-500/10" 
+                 id="campus-chat" x-ref="chatBox" style="scrollbar-width: thin; scrollbar-color: #3b82f6 transparent;">
+                <template x-for="msg in messages" :key="msg.id">
+                    <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                        <div :class="msg.sender === 'user' 
+                                     ? 'chat-bubble-user text-white max-w-xs lg:max-w-md' 
+                                     : 'chat-bubble-bot text-gray-100 max-w-xs lg:max-w-md'"
+                             class="px-4 py-3 rounded-2xl shadow-lg break-words">
+                            <p x-text="msg.text" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Input Form -->
+            <form @submit.prevent="sendMessage" class="mt-6 flex items-center gap-3">
+                <div class="flex-1 relative">
+                    <input type="text" x-model="newMessage" 
+                           placeholder="Ask about fees, scholarships, or college info..."
+                           class="w-full px-4 py-3 rounded-xl bg-secondary-bg/50 border border-blue-500/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                           required />
+                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                </div>
+                <button type="submit" 
+                        class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-medium hover:from-blue-700 hover:to-blue-800 transition-all duration-300 btn-glow flex items-center gap-2">
+                    <i class="fas fa-send"></i>
+                    <span class="hidden sm:inline">Send</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- General Gemini Chat (Right) -->
+        <section class="flex flex-col w-1/2 glass-card rounded-xl p-6" x-data="generalChatApp()">
+            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-green-500/20">
+                <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-robot text-white text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Gemini AI</h2>
+                    <p class="text-gray-400 text-sm">General knowledge assistant</p>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="flex-1 overflow-y-auto rounded-xl p-4 space-y-4 bg-secondary-bg/30 border border-green-500/10" 
+                 id="general-chat" x-ref="chatBox" style="scrollbar-width: thin; scrollbar-color: #10b981 transparent;">
+                <template x-for="msg in messages" :key="msg.id">
+                    <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                        <div :class="msg.sender === 'user' 
+                                     ? 'bg-gradient-to-r from-green-600 to-emerald-600 text-white max-w-xs lg:max-w-md' 
+                                     : 'chat-bubble-bot text-gray-100 max-w-xs lg:max-w-md border-green-500/20'"
+                             class="px-4 py-3 rounded-2xl shadow-lg break-words">
+                            <p x-text="msg.text" class="text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Input Form -->
+            <form @submit.prevent="sendMessage" class="mt-6 flex items-center gap-3">
+                <div class="flex-1 relative">
+                    <input type="text" x-model="newMessage" 
+                           placeholder="Ask anything - science, news, general knowledge..."
+                           class="w-full px-4 py-3 rounded-xl bg-secondary-bg/50 border border-green-500/20 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                           required />
+                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                </div>
+                <button type="submit" 
+                        class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-700 text-white rounded-xl font-medium hover:from-green-700 hover:to-emerald-800 transition-all duration-300 flex items-center gap-2"
+                        style="box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+                    <i class="fas fa-send"></i>
+                    <span class="hidden sm:inline">Send</span>
+                </button>
+            </form>
+        </section>
+    </div>
+</div>
+
+<script>
+    function campusChatApp() {
+        return {
+            messages: [
+                { id: 1, sender: 'bot', text: "Hello! I'm your campus assistant. Ask me about fees, scholarships, or college info. 🎓" }
+            ],
+            newMessage: '',
+            idCounter: 2,
+            async sendMessage() {
+                if (!this.newMessage.trim()) return;
+                
+                this.messages.push({ id: this.idCounter++, sender: 'user', text: this.newMessage });
+                const userInput = this.newMessage;
+                this.newMessage = '';
+                
+                // Scroll to bottom
+                this.$nextTick(() => {
+                    this.$refs.chatBox.scrollTop = this.$refs.chatBox.scrollHeight;
+                });
+
+                try {
+                    const response = await fetch('/api/v1/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: userInput })
+                    });
+                    const data = await response.json();
+                    this.messages.push({ 
+                        id: this.idCounter++, 
+                        sender: 'bot', 
+                        text: data.response || "Sorry, I couldn't process that." 
+                    });
+                } catch (error) {
+                    this.messages.push({ 
+                        id: this.idCounter++, 
+                        sender: 'bot', 
+                        text: "Connection error. Please try again." 
+                    });
+                }
+                
+                // Scroll to bottom after response
+                this.$nextTick(() => {
+                    this.$refs.chatBox.scrollTop = this.$refs.chatBox.scrollHeight;
+                });
+            }
+        }
+    }
+
+    function generalChatApp() {
+        return {
+            messages: [
+                { id: 1, sender: 'bot', text: "Hello! I'm Gemini AI. Ask me anything — science, news, general knowledge. 🌎" }
+            ],
+            newMessage: '',
+            idCounter: 2,
+            async sendMessage() {
+                if (!this.newMessage.trim()) return;
+                
+                this.messages.push({ id: this.idCounter++, sender: 'user', text: this.newMessage });
+                const userInput = this.newMessage;
+                this.newMessage = '';
+                
+                // Scroll to bottom
+                this.$nextTick(() => {
+                    this.$refs.chatBox.scrollTop = this.$refs.chatBox.scrollHeight;
+                });
+
+                try {
+                    const response = await fetch('/api/v1/general_chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: userInput })
+                    });
+                    const data = await response.json();
+                    this.messages.push({ 
+                        id: this.idCounter++, 
+                        sender: 'bot', 
+                        text: data.response || "No response available." 
+                    });
+                } catch (error) {
+                    this.messages.push({ 
+                        id: this.idCounter++, 
+                        sender: 'bot', 
+                        text: "Connection error. Please try again." 
+                    });
+                }
+                
+                // Scroll to bottom after response
+                this.$nextTick(() => {
+                    this.$refs.chatBox.scrollTop = this.$refs.chatBox.scrollHeight;
+                });
+            }
+        }
+    }
+</script>
+{% endblock %}

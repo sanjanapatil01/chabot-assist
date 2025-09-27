@@ -1,0 +1,195 @@
+{% extends "base.jinja" %}
+{% set body_class = "landing-page min-h-screen text-white" %}
+
+{% block content %}
+<!-- Navigation -->
+<nav class="fixed top-0 w-full z-50 px-6 py-4 bg-primary-bg/95 backdrop-blur-lg border-b border-blue-500/20">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-comments text-white text-lg font-bold"></i>
+            </div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-white to-blue-400 bg-clip-text text-transparent">
+                CampusChat AI
+            </h1>
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('chat') }}" 
+               class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-300 btn-glow">
+                Go to Chat
+            </a>
+            <a href="{{ url_for('logout') }}" 
+               class="px-6 py-2 border border-blue-500 text-blue-400 rounded-lg font-medium hover:bg-blue-500/10 transition-all duration-300">
+                Logout
+            </a>
+        </div>
+        {% else %}
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('login') }}" 
+               class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-all duration-300 btn-glow">
+                Login
+            </a>
+            <a href="{{ url_for('register') }}" 
+               class="px-6 py-2 border border-blue-500 text-blue-400 rounded-lg font-medium hover:bg-blue-500/10 transition-all duration-300">
+                Register
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="pt-32 pb-20 px-6 text-center relative overflow-hidden">
+    <!-- Background decoration -->
+    <div class="absolute inset-0 bg-gradient-to-b from-blue-500/10 via-transparent to-transparent"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl"></div>
+    
+    <div class="relative z-10 max-w-4xl mx-auto">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-300 text-sm mb-8 animate-pulse">
+            <i class="fas fa-globe text-blue-400"></i>
+            <span>Multilingual AI Assistant for Indian Colleges</span>
+        </div>
+        
+        <!-- Main Title -->
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight">
+            <span class="block text-white">Bridge the Communication Gap</span>
+            <span class="block hero-title-gradient">in Campus Life</span>
+        </h1>
+        
+        <!-- Subtitle -->
+        <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-12 leading-relaxed">
+            An intelligent multilingual chatbot that helps students get instant answers 
+            to their queries in <span class="text-blue-400 font-semibold">Hindi, English, and regional languages</span>. 
+            Built for Indian colleges, by students.
+        </p>
+        
+        <!-- Login Cards -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
+            <!-- Student Login Card -->
+            <div class="glass-card rounded-2xl p-8 text-center hover:scale-105 hover:border-blue-500/50 transition-all duration-500 group">
+                <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-blue-500/30 transition-colors">
+                    <i class="fas fa-user-graduate text-3xl text-blue-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-3">Student Login</h3>
+                <p class="text-gray-400 mb-6">Ask questions, get instant answers</p>
+                {% if user.is_authenticated %}
+                <a href="{{ url_for('chat') }}" 
+                   class="w-full inline-block px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition-all duration-300 btn-glow">
+                    Go to Chat
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" 
+                   class="w-full inline-block px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition-all duration-300 btn-glow">
+                    Student Login
+                </a>
+                {% endif %}
+            </div>
+            
+            <!-- College Login Card -->
+            <div class="glass-card rounded-2xl p-8 text-center hover:scale-105 hover:border-blue-500/50 transition-all duration-500 group">
+                <div class="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-purple-500/30 transition-colors">
+                    <i class="fas fa-university text-3xl text-purple-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-3">College Login</h3>
+                <p class="text-gray-400 mb-6">Manage content, view analytics</p>
+                <a href="/admin/" 
+                   class="w-full inline-block px-6 py-3 bg-purple-500/20 border border-purple-500 text-purple-400 rounded-xl font-semibold hover:bg-purple-500/30 hover:border-purple-400 transition-all duration-300">
+                    Admin Login
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 px-6 bg-gradient-to-b from-transparent to-secondary-bg/50">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Why Choose CampusChat AI?</h2>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                Designed specifically for Indian college students to break language barriers and get instant help.
+            </p>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="glass-card rounded-2xl p-8 text-center hover:scale-105 hover:border-blue-500/30 transition-all duration-500 animate-float" style="animation-delay: 0s;">
+                <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-language text-4xl text-blue-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-4">Talk in Your Language</h3>
+                <p class="text-gray-300 leading-relaxed">
+                    Whether you prefer English, Hindi, or a local language – the chatbot speaks your way. 
+                    No more language barriers in getting help.
+                </p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="glass-card rounded-2xl p-8 text-center hover:scale-105 hover:border-blue-500/30 transition-all duration-500 animate-float" style="animation-delay: 1s;">
+                <div class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-bolt text-4xl text-green-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-4">Instant Answers</h3>
+                <p class="text-gray-300 leading-relaxed">
+                    No more waiting in lines or searching notice boards – get answers right when you need them. 
+                    Available 24/7 for your convenience.
+                </p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="glass-card rounded-2xl p-8 text-center hover:scale-105 hover:border-blue-500/30 transition-all duration-500 animate-float" style="animation-delay: 2s;">
+                <div class="w-20 h-20 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-users text-4xl text-purple-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-4">Student-Friendly</h3>
+                <p class="text-gray-300 leading-relaxed">
+                    Built to save your time and reduce stress – so you can focus on your studies and campus life. 
+                    Made by students, for students.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-20 px-6 text-center">
+    <div class="max-w-4xl mx-auto">
+        <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Ready to Get Started?</h2>
+        <p class="text-xl text-gray-300 mb-12">
+            Join thousands of students who are already using CampusChat AI to get instant answers to their campus questions.
+        </p>
+        
+        {% if not user.is_authenticated %}
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('register') }}" 
+               class="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-bold text-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-300 btn-glow">
+                Create Free Account
+            </a>
+            <a href="{{ url_for('login') }}" 
+               class="px-8 py-4 border-2 border-blue-500 text-blue-400 rounded-xl font-bold text-lg hover:bg-blue-500/10 transition-all duration-300">
+                Already Have Account?
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-gray-700 py-8 px-6 text-center bg-secondary-bg/50">
+    <div class="max-w-4xl mx-auto">
+        <p class="text-gray-400 mb-4">
+            © 2025 CampusChat AI - Bridging Communication Gaps in Indian Colleges
+        </p>
+        <p class="text-sm text-gray-500">
+            Made with ❤️ for Indian students —
+            <a href="https://github.com/IDKSAM27/Chatbot" target="_blank" 
+               class="text-blue-400 hover:text-blue-300 transition-colors hover:underline">
+                View on GitHub
+            </a>
+        </p>
+    </div>
+</footer>
+{% endblock %}

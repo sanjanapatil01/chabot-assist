@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Dashboard — Multilingual Campus Chatbot</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(6px);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans">
+    <div class="min-h-screen flex" x-data="dashboard()">
+
+        <!-- SIDEBAR -->
+        <aside class="w-72 bg-white border-r border-slate-200 p-6 flex flex-col">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-indigo-600 text-white rounded flex items-center justify-center font-bold">CC</div>
+                <div>
+                    <div class="text-lg font-semibold">Campus Chat Admin</div>
+                    <div class="text-xs text-slate-500">multilingual assistant</div>
+                </div>
+            </div>
+
+            <nav class="flex-1 text-sm">
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='overview' }"
+                    @click="page='overview'">Overview</a>
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='conversations' }"
+                    @click="page='conversations'">Conversations</a>
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='kb' }"
+                    @click="page='kb'">Knowledge Base</a>
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='analytics' }"
+                    @click="page='analytics'">Analytics</a>
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='integrations' }"
+                    @click="page='integrations'">Integrations</a>
+                <a class="block py-2 px-3 rounded-lg hover:bg-slate-100" :class="{ 'bg-slate-100': page=='settings' }"
+                    @click="page='settings'">Settings</a>
+            </nav>
+
+            <div class="mt-6">
+                <button @click="openQuickAdd=true"
+                    class="w-full py-2 px-3 bg-indigo-600 text-white rounded-lg text-sm">+ Add FAQ</button>
+            </div>
+
+            <div class="text-xs text-slate-500 mt-4">v0.1 • prototype</div>
+        </aside>
+
+        <main class="flex-1 p-6">
+            <header class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <h1 class="text-2xl font-semibold">Admin Dashboard</h1>
+                    <div class="text-sm text-slate-500">Welcome,
+                        <span class="font-medium text-slate-700">{{ current_admin }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Language Filter -->
+                    <div
+                        class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1 text-sm">
+                        <select x-model="selectedLang" class="text-sm outline-none bg-transparent">
+                            <option value="all">All Languages</option>
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                            <option value="bn">Bengali</option>
+                            <option value="ta">Tamil</option>
+                            <option value="mr">Marathi</option>
+                        </select>
+                    </div>
+
+                    <!-- Logout -->
+                    <a href="{{ url_for('admin_logout') }}"
+                        class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">Logout</a>
+                </div>
+            </header>
+
+            <!-- CONTENT PANELS -->
+            <section x-show="page=='overview'" class="space-y-6">
+
+                <!-- KPI CARDS -->
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-500">Total Sessions</div>
+                        <div class="text-2xl font-semibold">{{ stats.total_sessions }}</div>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-500">Active Sessions</div>
+                        <div class="text-2xl font-semibold">{{ stats.active_sessions }}</div>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-500">Total Users</div>
+                        <div class="text-2xl font-semibold">{{ stats.total_users }}</div>
+                    </div>
+
+                    <div class="p-4 bg-white rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-500">Total Messages</div>
+                        <div class="text-2xl font-semibold">{{ stats.total_messages }}</div>
+                    </div>
+                </div>
+
+                <!-- Recent Messages -->
+                <div class="bg-white rounded-lg border border-slate-200 p-4">
+                    <div class="text-lg font-medium mb-3">Recent Messages</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm table-auto">
+                            <thead class="text-slate-500 text-left">
+                                <tr>
+                                    <th class="py-2">Sender</th>
+                                    <th class="py-2">Message</th>
+                                    <th class="py-2">Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                {% for msg in recent_messages %}
+                                <tr>
+                                    <td class="py-3 font-medium">{{ msg.sender }}</td>
+                                    <td class="py-3">{{ msg.content }}</td>
+                                    <td class="py-3">{{ msg.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="py-3 text-center text-slate-400">No messages yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Other pages remain the same -->
+        </main>
+    </div>
+
+    <script>
+        function dashboard() {
+            return {
+                page: 'overview',
+                selectedLang: 'all',
+                openQuickAdd: false,
+                query: '',
+                search() { console.log('Searching:', this.query); }
+            }
+        }
+    </script>
+</body>
+
+</html>
